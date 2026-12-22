@@ -1,0 +1,28 @@
+# The app and PostgreSQL both in Docker, with no Java needed on your machine. From this folder:
+#   docker compose -f docker-compose.alt.yaml up
+# The app image is rebuilt on every `up`, so it always matches the source. The API is then on
+# http://localhost:8080 (set APP_PORT to use another port).
+name: invoicing-demo
+
+include:
+  - docker-compose.yaml
+
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    pull_policy: build
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: demo
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/invoicing
+      SPRING_DATASOURCE_USERNAME: invoicing
+      SPRING_DATASOURCE_PASSWORD: invoicing
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    labels:
+      # If ./gradlew bootRun finds this running, it has nothing to connect to here.
+      org.springframework.boot.ignore: "true"

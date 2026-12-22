@@ -1,0 +1,29 @@
+spring:
+  application:
+    name: invoicing-demo
+  threads:
+    virtual:
+      enabled: true
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    locations: classpath:db/migration
+  mvc:
+    problemdetails:
+      enabled: true
+  docker:
+    compose:
+      file: docker/docker-compose.yaml
+  modulith:
+    events:
+      republish-outstanding-events-on-restart: true
+
+---
+spring:
+  config:
+    activate:
+      on-profile: demo
+  flyway:
+    locations: classpath:db/migration,classpath:db/demo

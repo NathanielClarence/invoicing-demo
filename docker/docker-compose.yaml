@@ -1,0 +1,19 @@
+# PostgreSQL for local runs. You don't start this yourself: `./gradlew bootRun` starts it through
+# Spring Boot's Docker Compose support and stops it again when the app stops.
+# docker-compose.alt.yaml includes it to run the app in Docker as well.
+name: invoicing-demo
+
+services:
+  postgres:
+    image: postgres:19-alpine
+    environment:
+      POSTGRES_DB: invoicing
+      POSTGRES_USER: invoicing
+      POSTGRES_PASSWORD: invoicing
+    ports:
+      - "5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U invoicing -d invoicing"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
